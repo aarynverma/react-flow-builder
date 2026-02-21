@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
 import json from 'react-syntax-highlighter/dist/esm/languages/hljs/json';
 import { atomOneDark } from 'react-syntax-highlighter/dist/esm/styles/hljs';
@@ -12,6 +12,7 @@ export default function JsonPreview() {
   const [importing, setImporting] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const jsonStr = useMemo(
     () => JSON.stringify({ start_node_id: startNodeId, nodes: flowNodes }, null, 2),
@@ -37,7 +38,9 @@ export default function JsonPreview() {
   };
 
   const handleImport = () => {
-    const result = importSchema(importText);
+    // Read from DOM directly in case React state hasn't caught up (e.g. programmatic paste)
+    const text = textareaRef.current?.value ?? importText;
+    const result = importSchema(text.trim());
     if (result.success) {
       setImporting(false);
       setImportText('');
@@ -76,6 +79,7 @@ export default function JsonPreview() {
       {importing && (
         <div className="import-panel">
           <textarea
+            ref={textareaRef}
             className="field-input import-textarea"
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
@@ -83,7 +87,7 @@ export default function JsonPreview() {
             rows={6}
           />
           {importError && <div className="error-item">⚠ {importError}</div>}
-          <button className="btn-primary" onClick={handleImport}>Import & Reconstruct</button>
+          <button className="btn-primary" onClick={handleImport}>Import &amp; Reconstruct</button>
         </div>
       )}
 

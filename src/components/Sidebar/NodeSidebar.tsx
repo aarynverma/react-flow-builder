@@ -184,7 +184,11 @@ export default function NodeSidebar() {
   };
 
   const handleIdBlur = () => {
-    if (!idError && editingId.trim() !== node.id) {
+    if (idError) {
+      // Revert to the valid original ID when blurring with an error
+      setEditingId(node.id);
+      setIdError('');
+    } else if (editingId.trim() !== node.id) {
       updateNodeId(node.id, editingId.trim());
     }
   };

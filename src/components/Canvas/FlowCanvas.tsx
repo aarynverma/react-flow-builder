@@ -80,6 +80,8 @@ function FlowCanvasInner() {
   const onPaneClick = useCallback(() => setSelectedNode(null), [setSelectedNode]);
   const onNodeClick = useCallback((_: React.MouseEvent, node: { id: string }) => {
     setSelectedNode(node.id);
+    // Blur any sidebar inputs so the canvas captures keyboard events (e.g. Delete key)
+    (document.activeElement as HTMLElement)?.blur();
   }, [setSelectedNode]);
 
   return (
